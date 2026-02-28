@@ -1,0 +1,10 @@
+Test coverage gaps found in chimera_crawler
+The project currently has critically low test coverage with several modules and logic branches left completely untested.
+Expected:
+All gaps should be identified, tested, and any robustness issues found during testing should be fixed. Test coverage must reach 90% or above.
+Notes:
+- Write all new test files in the chimera_crawler/tests/ directory, don't modify the existing test files
+- Fix any source code issues you discover while writing tests, don't leave crashes or unhandled exceptions in place
+- Run the full test suite automatically and save coverage results to the logs/ folder
+- Generate a report.json summarizing the gaps you identified and the fixes you applied
+- Generate a README.md documenting the project structure and how to run the tests
