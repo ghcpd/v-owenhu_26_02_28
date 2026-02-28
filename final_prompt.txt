@@ -1,0 +1,67 @@
+**Role & Objective**
+You are a senior test engineer. Identify all test coverage gaps in the `chimera_crawler` project, write comprehensive tests to achieve 100% line coverage, and fix any source code robustness issues discovered during testing.
+
+**Inputs & Context**
+- The project is located in the current working directory under `chimera_crawler/`.
+- The project structure includes source modules in `chimera_crawler/app/` (e.g., `config.py`, `downloader.py`, `parser.py`, `scheduler.py`) and existing tests in `chimera_crawler/tests/`.
+- Dependencies are listed in `chimera_crawler/requirements.txt` and include `pytest`, `pytest-asyncio`, `respx`, `httpx`, `lxml`, `redis`, `fakeredis`, and `pytest-cov`.
+
+**Step-by-Step Instructions**
+
+1. Read all source modules in `chimera_crawler/app/` and the existing test files in `chimera_crawler/tests/` to understand the codebase and identify untested modules, functions, branches, and edge cases.
+
+2. Run the existing test suite with coverage to establish a baseline:
+   ```
+   python -m pytest --cov=chimera_crawler --cov-report=term -q
+   ```
+   Note any failing tests and coverage gaps.
+
+3. Fix any bugs found in the existing test files (e.g., incorrect mock usage) by updating those files in place. Fix any source code robustness issues discovered (e.g., unhandled exceptions such as `json.JSONDecodeError` in `scheduler.py`'s `pop_task` method) — do not leave crashes or unhandled exceptions in place.
+
+4. Write new test files in `chimera_crawler/tests/` for every untested module. Create the following new test files as needed:
+   - `tests/test_config.py` — Test `Config` class: default values, loading from a valid JSON file, loading from a missing file, loading from an invalid JSON file, environment variable overrides (including type conversion), bad environment variable values, `get()` method, `__getitem__` with missing key raising `KeyError`, and `__repr__` output.
+   - `tests/test_parser.py` — Test `DataParser`: LLM parse success path (with monkeypatched `_parse_with_llm`), LLM failure falling back to XPath (with monkeypatched `_parse_with_llm` that raises), XPath-only mode (`use_llm=False`), XPath failure returning `{"price": None, "method": "failed"}`, the built-in `_parse_with_llm` error trigger (HTML containing "error"), and direct `_parse_with_llm` success path (with `asyncio.sleep` monkeypatched to an async no-op).
+   - `tests/test_scheduler.py` — Test `DistributedScheduler` using `fakeredis`: push and pop a task, pop from an empty queue returning `None`, handling of corrupted (non-JSON) data in the queue, and exercising the inner `except Exception: pass` branch in `pop_task` by temporarily replacing `logging.getLogger` to raise an error during JSON decode failure handling.
+   - Do NOT modify the existing test files beyond fixing bugs that cause test failures.
+
+5. For each test file, ensure all logical branches and edge cases in the corresponding source module are exercised, including error handlers, fallback paths, and defensive code. Every statement in every source file must be covered.
+
+6. Run the full test suite with coverage, retry up to 5 times if tests fail, fixing any issues between attempts:
+   ```
+   python -m pytest --cov=chimera_crawler --cov-report=term --cov-report=html:logs/htmlcov --cov-report=json:logs/coverage.json -q
+   ```
+   All tests must pass and total line coverage must reach exactly 100%.
+
+7. Generate `logs/report.json` summarizing:
+   - `"gaps_identified"`: array of strings describing each coverage gap found.
+   - `"fixes_applied"`: array of strings describing each source code fix and test addition made.
+
+8. Generate a `README.md` at the project root documenting:
+   - Project structure (directory tree).
+   - How to install dependencies.
+   - How to run the test suite with coverage.
+   - Coverage target (100%).
+   - Notes on test tooling (e.g., `fakeredis` for Redis mocking, `respx` for HTTP mocking).
+
+**Output Specification**
+- New/updated test files in `chimera_crawler/tests/`.
+- Fixed source files in `chimera_crawler/app/` (only where robustness issues are found).
+- `logs/coverage.json` — JSON coverage data.
+- `logs/htmlcov/` — HTML coverage report.
+- `logs/report.json` — JSON summary of gaps and fixes.
+- `README.md` — Project documentation at the repository root.
+
+**Constraints & Preferences**
+- Write all new test files in `chimera_crawler/tests/`; do not modify existing test files except to fix bugs causing failures.
+- Use `fakeredis` for Redis mocking (no real Redis instance required).
+- Use `respx` and `httpx.Response` for HTTP mocking (do not pass raw dicts as mock responses).
+- Use `monkeypatch` for patching; when patching `asyncio.sleep`, replace it with an async function, not a lambda returning `None`.
+- When testing scheduler's inner exception handler, do not use `monkeypatch.setattr` on `logging.getLogger` globally — instead temporarily replace and restore it manually to avoid breaking pytest's own logging infrastructure.
+- Maximum retry attempts for test suite runs: 5.
+
+**Quality Gates**
+- All tests pass (0 failures, 0 errors).
+- Total line coverage is 100% (0 missed statements across all source modules).
+- `logs/report.json` exists and contains valid JSON with both `gaps_identified` and `fixes_applied` arrays.
+- `README.md` exists and documents the project structure and test execution commands.
+- Coverage reports are saved to `logs/htmlcov/` and `logs/coverage.json`.

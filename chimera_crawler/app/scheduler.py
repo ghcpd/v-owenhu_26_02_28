@@ -12,4 +12,15 @@ class DistributedScheduler:
 
     def pop_task(self):
         task_data = self.client.rpop(self.queue_name)
-        return json.loads(task_data) if task_data else None
+        if not task_data:
+            return None
+        try:
+            return json.loads(task_data)
+        except json.JSONDecodeError:
+            # corrupted payload; log and continue gracefully
+            try:
+                import logging
+                logging.getLogger(__name__).warning("Received invalid task data: %r", task_data)
+            except Exception:
+                pass
+            return None
