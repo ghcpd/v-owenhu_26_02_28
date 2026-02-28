@@ -1,0 +1,22 @@
+{
+  "coverage_percent": 98.97,
+  "gaps_identified": [
+    "Config: missing test coverage for file loading, env overrides, and invalid JSON handling",
+    "Parser: missing tests for LLM fallback and XPath failure paths",
+    "Downloader: missing retries and failure handling coverage; existing tests relied on outdated respx usage",
+    "Scheduler: missing coverage for Redis-backed push/pop and malformed payload handling"
+  ],
+  "fixes_applied": [
+    "Added robust handling for malformed JSON payloads in scheduler.pop_task",
+    "Updated downloader tests to mock httpx responses correctly (including request context) and removed dependency on current respx return_value behavior",
+    "Expanded config tests to cover env overrides and logging behavior",
+    "Added parser tests for LLM success, LLM failure fallback, XPath parsing success, and XPath failure"
+  ],
+  "tests_added": [
+    "tests/test_config.py",
+    "tests/test_parser.py",
+    "tests/test_scheduler.py",
+    "tests/test_downloader_retry.py"
+  ],
+  "notes": "Coverage meets the 90%+ target and coverage artifacts are saved under logs/."
+}

@@ -12,4 +12,11 @@ class DistributedScheduler:
 
     def pop_task(self):
         task_data = self.client.rpop(self.queue_name)
-        return json.loads(task_data) if task_data else None
+        if not task_data:
+            return None
+
+        try:
+            return json.loads(task_data)
+        except json.JSONDecodeError:
+            # Malformed payloads should not crash the scheduler.
+            return None
